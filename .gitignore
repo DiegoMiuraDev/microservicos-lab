@@ -1,0 +1,25 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# deps / build
+node_modules/
+dist/
+build/
+target/
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# logs / local data
+*.log
+lab/**/data/
+postgres-data/
+rabbitmq-data/

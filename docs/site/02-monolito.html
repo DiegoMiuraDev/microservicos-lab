@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>02 · Monólito vs MS — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 02 · Pomodoro P4</span>
+        <h1>Monólito vs microserviços</h1>
+        <p class="lead">
+          Em entrevista, quem só fala mal de monólito soa iniciante.
+          Quem explica <em>quando</em> cada um brilha soa pleno.
+        </p>
+
+        <h2>1. Comparação lado a lado</h2>
+        <table>
+          <thead><tr><th>Dimensão</th><th>Monólito</th><th>Microserviços</th></tr></thead>
+          <tbody>
+            <tr><td>Deploy</td><td>Um pacote principal</td><td>Vários, independentes</td></tr>
+            <tr><td>Código</td><td>Um app (módulos internos)</td><td>Vários apps/processos</td></tr>
+            <tr><td>Dados</td><td>Um banco costuma bastar</td><td>Banco (ou schema) por serviço</td></tr>
+            <tr><td>Chamada interna</td><td>Função / módulo (rápida, confiável)</td><td>Rede (mais lenta, pode falhar)</td></tr>
+            <tr><td>Transação</td><td>ACID fácil no mesmo banco</td><td>Saga / consistência eventual</td></tr>
+            <tr><td>Escala</td><td>Escala o “todo”</td><td>Escala só o que dói</td></tr>
+            <tr><td>Onde está a complexidade</td><td>Mais no código</td><td>Mais na operação e integração</td></tr>
+          </tbody>
+        </table>
+
+        <h2>2. Monólito modular: o primo rico do monólito bagunçado</h2>
+        <p>
+          Um monólito <strong>não</strong> precisa ser espaguete. Dá para organizar pastas/módulos
+          (<code>orders/</code>, <code>payments/</code>, <code>notifications/</code>) com regras claras
+          de quem chama quem — e ainda assim fazer <strong>um deploy</strong>.
+        </p>
+        <p>
+          Isso se chama <strong>modular monolith</strong>. Muitas empresas grandes usam (ou usaram)
+          isso com sucesso. É o melhor ponto de partida para aprender domínio.
+        </p>
+
+        <div class="callout conceito">
+          <strong class="label">Distributed monolith (o vilão)</strong>
+          Você “separou” em serviços, mas:
+          compartilham o mesmo banco, sobem sempre juntos, e vivem em cadeia sync A→B→C→D.
+          Resultado: paga o preço da distribuição <em>sem</em> ganhar autonomia. Evite.
+        </div>
+
+        <h2>3. Quando o monólito começa a doer</h2>
+        <ul>
+          <li>Fila de merge/deploy enorme; times se bloqueiam no mesmo código</li>
+          <li>Uma feature minúscula exige testar/rebuildar o mundo</li>
+          <li>Uma parte precisa de escala 10× e o resto não</li>
+          <li>Falha num módulo “secundário” derruba o core</li>
+        </ul>
+
+        <h2>4. Quando microserviços vão doer (ou já doem)</h2>
+        <ul>
+          <li>Time de 2–3 pessoas mantendo 12 serviços</li>
+          <li>Sem logs com request id / sem cultura de operação</li>
+          <li>Bancos compartilhados “só por enquanto” (vira para sempre)</li>
+          <li>Tudo sync em cascata</li>
+        </ul>
+
+        <h2>5. Strangler Fig — migrar sem big bang</h2>
+        <p>
+          Em vez de reescrever tudo, você:
+        </p>
+        <ol class="steps">
+          <li>Mantém o monólito atendendo os clientes</li>
+          <li>Extrai <strong>uma</strong> capacidade (ex.: Notificações)</li>
+          <li>O gateway (ou proxy) manda parte do tráfego para o novo serviço</li>
+          <li>Valida em produção, estabiliza, só então extrai a próxima</li>
+        </ol>
+        <p>Esse padrão se chama <strong>Strangler Fig</strong> (figueira estranguladora). Cai muito em entrevista.</p>
+
+        <div class="callout lab">
+          <strong class="label">No lab</strong>
+          O Orla Shop já nasce “extraído” para você treinar o modelo final.
+          Mentalmente, imagine que um dia Orders+Payments+Notifications eram pastas do mesmo app —
+          e alguém extraiu Pagamentos primeiro porque era o que mais mudava / mais precisava isolar.
+        </div>
+
+        <div class="callout entrevista">
+          <strong class="label">Frase pronta de entrevista</strong>
+          “Eu começaria com monólito modular. Extrairia microserviços quando houvesse dor clara
+          de deploy, escala ou ownership de time — usando strangler, não reescrita total.”
+        </div>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Defendo monólito modular sem soar “atrasado”</li>
+          <li>Explico distributed monolith</li>
+          <li>Explico strangler em 1 minuto</li>
+        </ul>
+
+        <h2>Dúvidas comuns</h2>
+        <div class="faq">
+          <details>
+            <summary>Monorepo (um Git) impede microserviços?</summary>
+            <p>Não. Microserviço é sobre <em>deploy/runtime independente</em>, não sobre “obrigatório um repo por serviço”.</p>
+          </details>
+          <details>
+            <summary>Então o lab “pula” a fase monólito?</summary>
+            <p>Sim, de propósito — para você ver a forma final cedo. O capítulo “Como estudar” e o roteiro mental ainda recomendam pensar modular primeiro.</p>
+          </details>
+        </div>
+
+        <div class="pager">
+          <a href="01-fundamentos.html">← 01</a>
+          <a href="03-comunicacao.html">03 · Comunicação →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

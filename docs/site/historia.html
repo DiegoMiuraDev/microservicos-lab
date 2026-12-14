@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A história de um pedido — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Forma mais simples · comece por aqui</span>
+        <h1>A história de um pedido</h1>
+        <p class="lead">
+          Esquece log por um momento. Microserviços ficam claros quando você acompanha
+          <strong>uma compra como uma historinha</strong> — personagem por personagem.
+        </p>
+
+        <div class="callout conceito">
+          <strong class="label">Personagens</strong>
+          <ul>
+            <li><strong>Você</strong> — cliente com o celular / curl</li>
+            <li><strong>Gateway</strong> — a porta da loja (Nginx)</li>
+            <li><strong>Pedidos</strong> — anota o que você quer</li>
+            <li><strong>Pagamentos</strong> — decide se cobra ou não</li>
+            <li><strong>Caixa de correio</strong> — a fila (RabbitMQ)</li>
+            <li><strong>Notificações</strong> — manda o “e-mail”</li>
+          </ul>
+        </div>
+
+        <h2>Versão feliz (R$ 150)</h2>
+        <ol class="steps">
+          <li>
+            Você chega na <strong>porta</strong> (gateway em <code>:8088</code>) e diz:
+            “quero um fone de R$ 150”.
+          </li>
+          <li>
+            A porta manda você para o balcão de <strong>Pedidos</strong>.
+            Pedidos anota: pedido pendente.
+          </li>
+          <li>
+            Pedidos <strong>liga</strong> para Pagamentos e <em>fica na linha</em>:
+            “posso cobrar 150?”.
+            <br /><strong>Isso é síncrono (sync)</strong> — precisa da resposta agora.
+          </li>
+          <li>
+            Pagamentos: “ok, aprovado”. Pedidos marca o pedido como <strong>PAGO</strong>
+            e já te responde na porta.
+          </li>
+          <li>
+            Pedidos ainda coloca um <strong>bilhete</strong> na caixa de correio:
+            “fulano pagou, manda e-mail”.
+            <br /><strong>Isso é assíncrono (async)</strong> — não fica esperando o carteiro.
+          </li>
+          <li>
+            Notificações passa na caixa, lê o bilhete e “envia o e-mail”.
+            Se o carteiro atrasar, você <em>já</em> comprou — só o e-mail demora.
+          </li>
+        </ol>
+
+        <div class="diagram">Você
+  └─► Porta (Gateway)
+        └─► Pedidos ──liga e espera──► Pagamentos
+              │
+              └─► bilhete na fila ──► Notificações (depois)</div>
+
+        <h2>Versão recusada (R$ 1500)</h2>
+        <p>
+          Mesma história até o passo 3. Pagamentos diz “recusado” (no lab: valor ≥ 1000).
+          Pedidos te responde <strong>DECLINED</strong> e <em>não</em> põe bilhete na fila.
+          Sem e-mail — não tem o que comemorar.
+        </p>
+
+        <h2>Versão “Pagamentos de férias”</h2>
+        <p>
+          Pedidos liga e ninguém atende (serviço parado). Depois de ~2,5 s desiste (timeout).
+          Você recebe erro / pedido FAILED. A loja não fica “pensando para sempre”.
+        </p>
+
+        <h2>Como ver isso sem se afogar em log</h2>
+        <p>No terminal, na pasta <code>lab/</code>:</p>
+        <pre><code>chmod +x demo-historia.sh
+./demo-historia.sh        # feliz (150)
+./demo-historia.sh 1500   # recusa</code></pre>
+        <p>
+          O script <strong>narra em português</strong> o que aconteceu.
+          Log cru fica opcional — só quando você quiser “provar” o caminho do crachá
+          (<code>X-Request-Id</code>).
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">Ordem boa para iniciante</strong>
+          1) Ler esta página ·
+          2) Rodar <code>demo-historia.sh</code> ·
+          3) Só depois olhar código ·
+          4) Logs por último (quando já souber a história).
+        </div>
+
+        <div class="callout entrevista">
+          <strong class="label">Como falar em entrevista (60 s)</strong>
+          “O cliente entra pelo gateway. O serviço de pedidos orquestra: chama pagamentos
+          de forma síncrona porque o checkout precisa da resposta. A notificação vai por
+          fila, assíncrona, para não travar a compra se o e-mail falhar.”
+        </div>
+
+        <div class="pager">
+          <a href="pomodoros.html">← Pomodoros</a>
+          <a href="01-fundamentos.html">Cap. 01 →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

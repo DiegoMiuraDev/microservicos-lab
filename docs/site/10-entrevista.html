@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>10 · Entrevista — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 10 · Pomodoros P17–P20</span>
+        <h1>Perguntas de entrevista (com gabarito)</h1>
+        <p class="lead">
+          Feche os outros capítulos. Responda em voz alta (1–2 min). Só então abra o modelo.
+          Sempre que puder, cite o Orla Shop (“no meu lab…”).
+        </p>
+
+        <h2>1. O que são microserviços?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Estilo arquitetural com serviços de fronteira de domínio clara, deploy independente
+          e comunicação via rede. Autonomia importa mais que “código pequeno”. Há custo operacional
+          e de consistência distribuída.
+        </div>
+
+        <h2>2. Monólito vs microserviços — quando?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Monólito modular: time pequeno, domínio novo, velocidade. Microserviços: dor real
+          (times, deploy, escala seletiva, isolamento). Prefiro strangler a big bang.
+        </div>
+
+        <h2>3. Por que database per service?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Preserva evolução e deploy. Banco compartilhado acopla schemas entre times.
+          Integração via API ou eventos. No lab: <code>orders_db</code> e <code>payments_db</code>.
+        </div>
+
+        <h2>4. Sync vs async?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Sync quando preciso da resposta para decidir agora (cobrança). Async para desacoplar
+          efeitos colaterais (e-mail), absorver pico e evitar cascata — com idempotência e consistência eventual.
+        </div>
+
+        <h2>5. O que é idempotência?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Processar a mesma requisição/mensagem N vezes não duplica o efeito. Uso Idempotency-Key
+          / eventId. Crítico porque rede e filas reentregam.
+        </div>
+
+        <h2>6. Circuit breaker?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Depois de muitas falhas, abre o circuito e falha rápido sem martelar o dependency.
+          Half-open testa recuperação. Evita cascata e esgotamento de recursos.
+        </div>
+
+        <h2>7. Como debugar vários serviços?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Correlation/trace id propagado, logs estruturados, traces distribuídos, métricas RED.
+          No lab: grepar o mesmo X-Request-Id nos três serviços.
+        </div>
+
+        <h2>8. O que é Outbox? (pleno)</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          Gravar o evento na mesma transação do dado de negócio e publicar depois.
+          Evita o buraco “commitou e morreu antes do broker”.
+        </div>
+
+        <h2>9. O que é distributed monolith?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          “Serviços” que ainda compartilham banco, sobem juntos e são fortemente sync —
+          custo da distribuição sem o benefício da autonomia.
+        </div>
+
+        <h2>10. Quando você NÃO usaria microserviços?</h2>
+        <div class="callout entrevista">
+          <strong class="label">Modelo</strong>
+          MVP, time pequeno, domínio instável, sem maturidade de observabilidade/CI.
+          Nesses casos monólito modular entrega mais valor com menos risco.
+        </div>
+
+        <h2>Mini simulação (20 min, papel + lab)</h2>
+        <ol>
+          <li>Desenhe pedido → pagamento → notificação</li>
+          <li>Marque sync e async</li>
+          <li>Diga onde entra idempotência</li>
+          <li>Preveja: Payments down / Notifications down</li>
+          <li>Execute os dois curls e confira a previsão</li>
+        </ol>
+
+        <div class="pager">
+          <a href="09-lab.html">← 09</a>
+          <a href="como-estudar.html">Como estudar →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

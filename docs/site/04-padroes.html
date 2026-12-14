@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>04 · Padrões — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 04 · Pomodoro P12</span>
+        <h1>Padrões essenciais (problema → solução)</h1>
+        <p class="lead">
+          Padrão não é enfeite. É nome para uma dor que muita gente já resolveu.
+          Sempre memorize: <strong>dor → padrão → trade-off</strong>.
+        </p>
+
+        <h2>1. API Gateway</h2>
+        <p><strong>Dor:</strong> o app mobile não deveria conhecer 8 URLs internas, autenticação espalhada, CORS, etc.</p>
+        <p><strong>Solução:</strong> uma porta (<code>localhost:8088</code>) que roteia para os serviços.</p>
+        <p><strong>Trade-off:</strong> vira ponto crítico. Mantenha fino — regra de negócio pesada fica nos serviços.</p>
+        <p><strong>No lab:</strong> <code>lab/gateway/nginx.conf</code> — também injeta/propaga <code>X-Request-Id</code>.</p>
+
+        <h2>2. BFF (Backend for Frontend)</h2>
+        <p><strong>Dor:</strong> web e mobile querem formatos diferentes.</p>
+        <p><strong>Solução:</strong> um backend “sob medida” por tipo de cliente, agregando microserviços.</p>
+        <p><strong>No lab:</strong> ainda não temos BFF (de propósito). O gateway é genérico.</p>
+
+        <h2>3. Service Discovery</h2>
+        <p><strong>Dor:</strong> IP dos containers muda.</p>
+        <p><strong>Solução:</strong> DNS interno. Orders chama <code>http://payments:3002</code> — o nome <code>payments</code> é o serviço no Compose.</p>
+        <p>Em Kubernetes isso também existe (Service DNS). Você não precisa decorar Consul agora.</p>
+
+        <h2>4. Outbox (visão — upgrade futuro do lab)</h2>
+        <p><strong>Dor:</strong> “salvei o pedido PAID no banco” e o processo morreu <em>antes</em> de publicar na fila → notificação nunca sai.</p>
+        <p><strong>Solução:</strong> na mesma transação do banco, grava uma linha na tabela <code>outbox</code>; um publisher lê e envia ao Rabbit com segurança.</p>
+        <p><strong>No lab hoje:</strong> publicamos direto (mais simples para aprender). Nos logs, se o publish falhar, avisamos que o pedido continua PAID — exatamente o tipo de buraco que Outbox fecha.</p>
+
+        <h2>5. Strangler Fig</h2>
+        <p>Já vimos no cap. 02: extrair aos poucos do monólito, roteando tráfego.</p>
+
+        <h2>Mapa rápido</h2>
+        <table>
+          <thead><tr><th>Dor</th><th>Padrão</th><th>Temos no lab?</th></tr></thead>
+          <tbody>
+            <tr><td>Cliente não conhece N URLs</td><td>API Gateway</td><td>Sim (Nginx)</td></tr>
+            <tr><td>Achar serviço pelo nome</td><td>Discovery/DNS</td><td>Sim (Compose)</td></tr>
+            <tr><td>Não perder evento após commit</td><td>Outbox</td><td>Não ainda (próximo nível)</td></tr>
+            <tr><td>Mobile vs web</td><td>BFF</td><td>Não</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout lab">
+          <strong class="label">No lab — leia o gateway</strong>
+          Abra <code>lab/gateway/nginx.conf</code> e ache:
+          (1) <code>upstream orders</code>,
+          (2) <code>proxy_set_header X-Request-Id</code>,
+          (3) location <code>/orders</code>.
+          Isso é API Gateway em forma mínima.
+        </div>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Explico Gateway vs “regra de negócio no Nginx”</li>
+          <li>Sei o que Discovery resolve no Compose</li>
+          <li>Explico a dor do Outbox (mesmo sem ter implementado)</li>
+        </ul>
+
+        <div class="pager">
+          <a href="03-comunicacao.html">← 03</a>
+          <a href="05-dados.html">05 · Dados →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

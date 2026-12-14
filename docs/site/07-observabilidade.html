@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>07 · Observabilidade — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 07 · Pomodoro P13</span>
+        <h1>Observabilidade</h1>
+        <p class="lead">
+          Sem observabilidade, microserviço é várias caixas-pretas. Com ela, você conta a história
+          de uma request através do sistema.
+        </p>
+
+        <h2>Os três pilares (explicados sem pompa)</h2>
+        <table>
+          <thead><tr><th>Pilar</th><th>Pergunta que responde</th><th>No lab</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Logs</strong></td><td>O que aconteceu neste momento?</td><td>JSON no stdout de cada serviço</td></tr>
+            <tr><td><strong>Métricas</strong></td><td>Está piorando agora? Quantos erros/s?</td><td>Ainda não (próximo nível: Prometheus)</td></tr>
+            <tr><td><strong>Traces</strong></td><td>Por onde essa request passou e onde atrasou?</td><td>Versão simples: mesmo <code>requestId</code> nos logs</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Correlation ID — o hábito nº 1</h2>
+        <p>
+          O gateway (ou o cliente) manda <code>X-Request-Id</code>. Cada serviço copia esse id nos logs
+          e propaga na chamada seguinte. Aí você faz:
+        </p>
+        <pre><code>docker compose logs orders payments notifications | grep meu-id</code></pre>
+        <p>e reconstrói a novela completa.</p>
+
+        <div class="callout lab">
+          <strong class="label">Faça agora</strong>
+          <pre><code>curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'X-Request-Id: obs-42' \
+  -d '{"customerName":"Lucas","amount":120,"item":"Mouse"}'
+
+cd lab
+docker compose logs --since=2m | grep obs-42</code></pre>
+          Você deve ver o mesmo id em orders e payments (e notifications se PAID).
+        </div>
+
+        <h2>O que logar / o que não logar</h2>
+        <ul>
+          <li><strong>Sim:</strong> orderId, status, erros com motivo, duração, requestId</li>
+          <li><strong>Não:</strong> senha, token, CPF completo, segredos</li>
+        </ul>
+
+        <h2>Percentis (para entrevista)</h2>
+        <p>
+          Média de latência mente. Prefira <strong>p95/p99</strong>: “95% das requests foram mais rápidas que X”.
+          Uma média baixa pode esconder 5% de usuários sofrendo.
+        </p>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Diferença log vs métrica vs trace</li>
+          <li>Sei grepar um requestId no Compose</li>
+          <li>Entendo por que média de latência é fraca sozinha</li>
+        </ul>
+
+        <div class="pager">
+          <a href="06-resiliencia.html">← 06</a>
+          <a href="08-deploy.html">08 · Deploy →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

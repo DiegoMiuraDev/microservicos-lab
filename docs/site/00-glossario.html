@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>00 · Glossário — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 00 · Pomodoro P1 (início)</span>
+        <h1>Glossário (com exemplos do lab)</h1>
+        <div class="callout lab">
+          <strong class="label">🍅 Pomodoro</strong>
+          Use os primeiros ~10 min do <strong>P1</strong> só para reconhecer os termos (não decorar).
+          Depois vá ao <a href="01-fundamentos.html">cap. 01</a> na mesma sessão de 25 min.
+        </div>
+        <p class="lead">
+          Não decore a lista. Use como dicionário: quando um capítulo citar um termo,
+          volte aqui. A coluna “No Orla Shop” mostra onde isso aparece de verdade.
+        </p>
+
+        <table>
+          <thead><tr><th>Termo</th><th>Explicação simples</th><th>No Orla Shop</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Monólito</strong></td>
+              <td>Um sistema grande em um deploy só (ou quase). Tudo no mesmo “prédio”.</td>
+              <td>Não usamos no lab final — mas é o ponto de partida mental.</td>
+            </tr>
+            <tr>
+              <td><strong>Microserviço</strong></td>
+              <td>Um pedaço do negócio que roda sozinho, com API própria e (idealmente) banco próprio.</td>
+              <td><code>orders</code>, <code>payments</code>, <code>notifications</code></td>
+            </tr>
+            <tr>
+              <td><strong>API Gateway</strong></td>
+              <td>Porta da frente. O cliente fala com ela; ela encaminha para os serviços.</td>
+              <td>Nginx em <code>:8088</code></td>
+            </tr>
+            <tr>
+              <td><strong>Síncrono (sync)</strong></td>
+              <td>Eu chamo e <em>espero</em> a resposta para continuar.</td>
+              <td>Orders → HTTP → Payments</td>
+            </tr>
+            <tr>
+              <td><strong>Assíncrono (async)</strong></td>
+              <td>Eu aviso (“aconteceu X”) e sigo; outro processa depois.</td>
+              <td>Orders publica na fila; Notifications lê depois</td>
+            </tr>
+            <tr>
+              <td><strong>Fila / mensageria</strong></td>
+              <td>Caixa de correio entre serviços. Quem envia não precisa estar no mesmo tempo de quem recebe.</td>
+              <td>RabbitMQ, fila <code>order.paid</code></td>
+            </tr>
+            <tr>
+              <td><strong>Evento</strong></td>
+              <td>Fato no passado: “PedidoPago”. Quem quiser pode reagir.</td>
+              <td>JSON <code>OrderPaid</code> na fila</td>
+            </tr>
+            <tr>
+              <td><strong>Idempotência</strong></td>
+              <td>Fazer a mesma operação 2× não gera efeito duplicado ruim (ex.: cobrar duas vezes).</td>
+              <td>Header <code>Idempotency-Key</code> em Payments</td>
+            </tr>
+            <tr>
+              <td><strong>Database per service</strong></td>
+              <td>Cada serviço é dono dos seus dados. Outro serviço não mexe nas tabelas dele.</td>
+              <td><code>orders_db</code> e <code>payments_db</code></td>
+            </tr>
+            <tr>
+              <td><strong>Consistência eventual</strong></td>
+              <td>Os pedaços do sistema ficam “certos” depois de um tempo, não no mesmo milissegundo.</td>
+              <td>Pedido já PAID; e-mail chega um instante depois</td>
+            </tr>
+            <tr>
+              <td><strong>Timeout</strong></td>
+              <td>Tempo máximo de espera. Passou → desisto, em vez de ficar preso para sempre.</td>
+              <td><code>PAYMENTS_TIMEOUT_MS=2500</code> no Orders</td>
+            </tr>
+            <tr>
+              <td><strong>Correlation / Request ID</strong></td>
+              <td>Um ID que acompanha a mesma história em vários serviços/logs.</td>
+              <td>Header <code>X-Request-Id</code></td>
+            </tr>
+            <tr>
+              <td><strong>Health check</strong></td>
+              <td>Endpoint “estou vivo?” para o Compose/orquestrador saber se o serviço está ok.</td>
+              <td><code>GET /health</code> em cada serviço</td>
+            </tr>
+            <tr>
+              <td><strong>Deploy independente</strong></td>
+              <td>Posso subir uma versão nova de Pagamentos sem subir Pedidos junto.</td>
+              <td>Cada serviço tem seu Dockerfile</td>
+            </tr>
+            <tr>
+              <td><strong>Stateless</strong></td>
+              <td>O processo não guarda estado importante na memória; estado fica no banco/fila. Facilita escalar.</td>
+              <td>Os 3 serviços Node</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout conceito">
+          <strong class="label">Dica de estudo</strong>
+          Pegue 5 termos e explique para uma pessoa imaginária usando só o Orla Shop.
+          Se conseguir, o glossário já está “no sangue”.
+        </div>
+
+        <div class="pager">
+          <a href="como-estudar.html">← Como estudar</a>
+          <a href="01-fundamentos.html">01 · Fundamentos →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

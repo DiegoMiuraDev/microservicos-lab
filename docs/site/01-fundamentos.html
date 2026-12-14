@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 · Fundamentos — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 01 · Pomodoros P1–P3</span>
+        <h1>O que são microserviços (bem devagar)</h1>
+        <div class="callout lab">
+          <strong class="label">🍅 Como fatiar</strong>
+          <strong>P1:</strong> ler até a analogia do restaurante + lab up ·
+          <strong>P2:</strong> resto do capítulo + 2 curls ·
+          <strong>P3:</strong> desenhar arquitetura + checklist em voz alta.
+          Plano: <a href="pomodoros.html">pomodoros.html</a>
+        </div>
+        <p class="lead">
+          Antes de nomes bonitos (Kafka, K8s, saga), você precisa de uma imagem mental clara:
+          <strong>vários programas conversando pela rede</strong>, cada um dono de uma parte do negócio.
+        </p>
+
+        <h2>1. Começando do que você já conhece</h2>
+        <p>
+          Imagine um app de loja em <strong>um único projeto</strong>: uma pasta, um servidor,
+          um banco. Tem tela de pedido, cobrança, e-mail — tudo no mesmo processo.
+          Isso é (bem grosseiramente) um <strong>monólito</strong>.
+        </p>
+        <p>
+          Agora imagine três programas separados:
+        </p>
+        <ul>
+          <li><strong>Orders</strong> — só entende de pedidos</li>
+          <li><strong>Payments</strong> — só entende de cobrança</li>
+          <li><strong>Notifications</strong> — só manda “e-mail” (no lab, um log)</li>
+        </ul>
+        <p>
+          Eles não chamam função um do outro na memória. Eles se chamam por
+          <strong>HTTP</strong> ou por <strong>mensagem na fila</strong>.
+          Isso já é o coração de microserviços.
+        </p>
+
+        <div class="callout conceito">
+          <strong class="label">Definição que presta em entrevista</strong>
+          Microserviços são um estilo de arquitetura em que o sistema é composto por
+          serviços com <strong>fronteira de negócio clara</strong>,
+          <strong>deploy independente</strong> e comunicação pela <strong>rede</strong>.
+          O tamanho do código importa pouco; autonomia e coesão importam muito.
+        </div>
+
+        <h2>2. Analogia do restaurante (guarde essa)</h2>
+        <table>
+          <thead><tr><th>Modelo</th><th>Como funciona</th><th>O que dói</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Monólito</strong></td>
+              <td>Um cozinheiro faz tudo: anota, corta, frita, embala, cobra.</td>
+              <td>Se ele para, o restaurante para. Difícil “colocar mais um só na fritura”.</td>
+            </tr>
+            <tr>
+              <td><strong>Microserviços</strong></td>
+              <td>Estações: caixa, grelha, embalagem, delivery. Cada uma escala sozinha.</td>
+              <td>Precisam se coordenar. Comunicação erra, atrasa, se perde.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Microserviços <strong>compram</strong> autonomia e escala
+          <strong>pagando</strong> complexidade de coordenação. Não é almoço grátis.
+        </p>
+
+        <h2>3. O que NÃO é microserviço (mitos)</h2>
+        <ul>
+          <li><strong>“Vários monólitos no mesmo banco”</strong> — ainda estão casados pelo schema.</li>
+          <li><strong>“Um serviço por arquivo/controller”</strong> — nanoserviço; custo absurdo.</li>
+          <li><strong>“É automaticamente mais rápido”</strong> — rede é mais lenta que chamada local.</li>
+          <li><strong>“Resolve código bagunçado”</strong> — só espalha a bagunça em mais lugares.</li>
+          <li><strong>“Precisa de Kubernetes no dia 1”</strong> — não. Conceito primeiro; orquestração depois.</li>
+        </ul>
+
+        <h2>4. Benefícios (quando faz sentido)</h2>
+        <ol>
+          <li><strong>Deploy independente</strong> — corrigiu bug em Payments? Sobe só Payments.</li>
+          <li><strong>Escala seletiva</strong> — Black Friday mata busca, não necessariamente cobrança.</li>
+          <li><strong>Isolamento de falha</strong> — se Notifications cair, checkout ainda pode funcionar.</li>
+          <li><strong>Times em paralelo</strong> — cada time dono de um contexto (com disciplina de contrato).</li>
+        </ol>
+
+        <h2>5. Custos (sempre existem)</h2>
+        <ol>
+          <li><strong>Rede</strong> — latência, timeout, JSON, falha parcial.</li>
+          <li><strong>Dados distribuídos</strong> — sem JOIN fácil entre serviços.</li>
+          <li><strong>Operação</strong> — logs, deploys, filas, healthchecks.</li>
+          <li><strong>Debug</strong> — um bug atravessa 3–5 caixas; sem request id vira caça fantasma.</li>
+        </ol>
+
+        <h2>6. Fronteira de domínio (a regra de ouro)</h2>
+        <p>Separe por <strong>capacidade de negócio</strong>, não por tecnologia:</p>
+        <table>
+          <thead><tr><th>Ruim</th><th>Bom</th></tr></thead>
+          <tbody>
+            <tr><td>serviço-de-utils, serviço-do-banco, serviço-de-controllers</td><td>Pedidos, Pagamentos, Notificações, Catálogo</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Pergunta-guia: <em>“Se a regra de cobrança mudar, quantos serviços eu preciso abrir?”</em>
+          Idealmente: quase só o de Pagamentos.
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">No lab — faça agora</strong>
+          <ol>
+            <li><code>cd lab && docker compose up -d</code></li>
+            <li>Crie um pedido:
+              <pre><code>curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'X-Request-Id: cap01' \
+  -d '{"customerName":"Lucas","amount":150,"item":"Fone"}'</code></pre>
+            </li>
+            <li>Veja os logs: <code>docker compose logs --tail=30 orders payments notifications</code></li>
+            <li>Procure <code>cap01</code> — o mesmo id em mais de um serviço = correlation id.</li>
+          </ol>
+          <p>O que você acabou de ver: <strong>três serviços cooperando</strong> numa compra.</p>
+        </div>
+
+        <h2>7. Por que X e não Y (entrevista)</h2>
+        <table>
+          <thead><tr><th>Escolha</th><th>Por quê</th></tr></thead>
+          <tbody>
+            <tr><td>Começar monólito modular e extrair depois</td><td>Menos custo operacional; fronteiras ficam claras com o uso real</td></tr>
+            <tr><td>Extrair só com dor real</td><td>Deploy travado, time grande, escala desigual, isolamento necessário</td></tr>
+            <tr><td>Evitar 20 serviços no MVP</td><td>Cada serviço novo é conta de luz operacional</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Checklist (só marque se conseguir explicar em voz alta)</h2>
+        <ul class="checklist">
+          <li>Defino microserviços sem falar só “serviços pequenininhos”</li>
+          <li>Cito 3 benefícios e 3 custos com exemplo</li>
+          <li>Explico a fronteira Orders vs Payments no Orla Shop</li>
+          <li>Sei que rede entre serviços é o ponto frágil</li>
+        </ul>
+
+        <h2>Dúvidas comuns</h2>
+        <div class="faq">
+          <details>
+            <summary>Microserviço precisa ser em linguagens diferentes?</summary>
+            <p>Não. Dá, mas no início use a mesma stack. Heterogeneidade é poder avançado — e custo.</p>
+          </details>
+          <details>
+            <summary>Quantos microserviços um iniciante deveria ter no lab?</summary>
+            <p>2 a 4. Nosso lab tem 3 + gateway. Mais do que isso atrapalha o aprendizado.</p>
+          </details>
+          <details>
+            <summary>Se é tão caro, por que empresas usam?</summary>
+            <p>Porque em certa escala o monólito dói mais (time, deploy, falha, escala). Antes disso, monólito bem feito costuma ganhar.</p>
+          </details>
+        </div>
+
+        <h2>Exercício (15 min)</h2>
+        <p>
+          Liste 5 capacidades de um banco digital fictício (contas, PIX, extrato, cartão, notificação).
+          Marque: <em>junto</em> ou <em>serviço separado</em>. Justifique em uma frase.
+          Não existe gabarito único — existe coerência.
+        </p>
+
+        <div class="pager">
+          <a href="00-glossario.html">← Glossário</a>
+          <a href="02-monolito.html">02 · Monólito →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

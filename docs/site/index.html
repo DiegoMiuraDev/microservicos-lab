@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apostila de Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Apostila + lab</span>
+        <h1>Microserviços do zero</h1>
+        <p class="lead">
+          Feita para quem <strong>nunca</strong> trabalhou com isso. Cada capítulo explica com calma,
+          liga ao lab Orla Shop e termina com checklist + dúvidas comuns.
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">Comece por aqui se está perdido</strong>
+          Abra primeiro <a href="como-estudar.html">Como estudar</a>.
+          Depois glossário → capítulo 01. Com o Docker ligado, a API fica em
+          <code>http://localhost:8088</code>.
+        </div>
+
+        <div class="callout conceito">
+          <strong class="label">Promessa desta apostila</strong>
+          Você não precisa virar expert em Kubernetes na primeira semana.
+          Precisa entender <em>o que é um serviço</em>, <em>como eles conversam</em>,
+          <em>onde os dados moram</em> e <em>o que acontece quando algo quebra</em>.
+        </div>
+
+        <h2>Capítulos</h2>
+        <div class="home-grid">
+          <a class="home-card" href="como-estudar.html"><span class="num">★</span><h3>Como estudar</h3><p>Método, cronograma e critérios de “entendi”.</p></a>
+          <a class="home-card" href="pomodoros.html"><span class="num">🍅</span><h3>Plano Pomodoro</h3><p>P1–P20: 25 min foco + pausas. Comece no P1.</p></a>
+          <a class="home-card" href="historia.html"><span class="num">1º</span><h3>História de um pedido</h3><p>Explicação simples, sem log. Melhor ponto de partida.</p></a>
+          <a class="home-card" href="00-glossario.html"><span class="num">00</span><h3>Glossário</h3><p>Palavras que vão aparecer o tempo todo.</p></a>
+          <a class="home-card" href="01-fundamentos.html"><span class="num">01</span><h3>O que são</h3><p>Definição lenta, analogias e mitos.</p></a>
+          <a class="home-card" href="02-monolito.html"><span class="num">02</span><h3>Monólito vs MS</h3><p>Quando usar cada um (de verdade).</p></a>
+          <a class="home-card" href="03-comunicacao.html"><span class="num">03</span><h3>Comunicação</h3><p>HTTP, fila, evento, idempotência.</p></a>
+          <a class="home-card" href="04-padroes.html"><span class="num">04</span><h3>Padrões</h3><p>Gateway, Outbox, Discovery…</p></a>
+          <a class="home-card" href="05-dados.html"><span class="num">05</span><h3>Dados</h3><p>Banco por serviço e consistência.</p></a>
+          <a class="home-card" href="06-resiliencia.html"><span class="num">06</span><h3>Resiliência</h3><p>Timeout, retry, circuit breaker.</p></a>
+          <a class="home-card" href="07-observabilidade.html"><span class="num">07</span><h3>Observabilidade</h3><p>Logs, métricas, traces.</p></a>
+          <a class="home-card" href="08-deploy.html"><span class="num">08</span><h3>Deploy</h3><p>Docker, saúde, ideia de escala.</p></a>
+          <a class="home-card" href="09-lab.html"><span class="num">09</span><h3>Lab Orla Shop</h3><p>Mapa do projeto + experimentos.</p></a>
+          <a class="home-card" href="10-entrevista.html"><span class="num">10</span><h3>Entrevista</h3><p>Perguntas com respostas-modelo.</p></a>
+        </div>
+
+        <div class="pager">
+          <span></span>
+          <a href="como-estudar.html">Como estudar →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

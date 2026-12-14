@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pomodoros — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Método Pomodoro</span>
+        <h1>Plano de estudo em pomodoros</h1>
+        <p class="lead">
+          1 pomodoro = <strong>25 min foco</strong> + <strong>5 min pausa</strong>.
+          A cada 4 pomodoros, pausa longa de <strong>15–20 min</strong>.
+          Celular longe. Uma aba da apostila + terminal. Sem redesignar o universo no meio.
+        </p>
+
+        <div class="time-box">
+          <span>25 min foco</span>
+          <span>5 min pausa</span>
+          <span>4× → pausa 15–20 min</span>
+        </div>
+
+        <div class="callout conceito">
+          <strong class="label">Regra de ouro neste curso</strong>
+          Em cada pomodoro: <em>ler um pouco → rodar o lab → explicar 60s</em>.
+          Se acabar o tempo no meio, anote onde parou e continue no próximo — não “só mais 2 minutinhos” eternos.
+        </div>
+
+        <h2>Como marcar</h2>
+        <ul class="checklist">
+          <li>Timer visível (relógio, app Focus, Tomato, etc.)</li>
+          <li>No fim do foco: checklist do pomodoro (abaixo) marcado</li>
+          <li>Na pausa: levantar, água, sem LinkedIn se possível</li>
+        </ul>
+
+        <h2>Trilha completa (~16–20 pomodoros)</h2>
+
+        <h3>Bloco A — Enxergar o sistema (Dia 1)</h3>
+        <table>
+          <thead><tr><th>#</th><th>25 min — o que fazer</th><th>Pausa 5 min</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>P1</strong></td>
+              <td>
+                Ler a <a href="historia.html">História de um pedido</a> (sem log).
+                Subir o lab se precisar. Rodar <code>./lab/demo-historia.sh</code>.
+              </td>
+              <td>Água / alongar</td>
+            </tr>
+            <tr>
+              <td><strong>P2</strong></td>
+              <td>
+                <a href="01-fundamentos.html">Cap. 01</a> +
+                <code>./demo-historia.sh 1500</code> (recusa).
+                Glossário só se aparecer termo estranho.
+                <em>Logs ainda não</em>.
+              </td>
+              <td>Olhar longe da tela</td>
+            </tr>
+            <tr>
+              <td><strong>P3</strong></td>
+              <td>
+                Desenhar no papel: Cliente → Gateway → Orders → Payments → fila → Notifications.
+                Explicar em voz alta 60s. Marcar checklist do cap. 01.
+              </td>
+              <td>Pausa</td>
+            </tr>
+            <tr>
+              <td><strong>P4</strong></td>
+              <td>
+                <a href="02-monolito.html">Cap. 02</a> inteiro + escrever 3 frases:
+                “eu usaria monólito quando… / microserviços quando… / strangler é…”
+              </td>
+              <td><strong>Pausa longa 15–20 min</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Bloco B — Comunicação (Dia 2)</h3>
+        <table>
+          <thead><tr><th>#</th><th>25 min</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>P5</strong></td>
+              <td><a href="03-comunicacao.html">Cap. 03</a> até idempotência (ler com calma)</td>
+              <td>5 min</td>
+            </tr>
+            <tr>
+              <td><strong>P6</strong></td>
+              <td>Experimento Idempotency-Key (2 POSTs iguais) + ler trecho em <code>payments/src/index.js</code></td>
+              <td>5 min</td>
+            </tr>
+            <tr>
+              <td><strong>P7</strong></td>
+              <td>Ler <code>POST /orders</code> em <code>orders/src/index.js</code> — achar sync e publish async</td>
+              <td>5 min</td>
+            </tr>
+            <tr>
+              <td><strong>P8</strong></td>
+              <td><code>stop notifications</code> → criar pedido PAID → explicar degradação. Cap. 02/03 checklist.</td>
+              <td><strong>Pausa longa</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Bloco C — Dados + resiliência (Dia 3)</h3>
+        <table>
+          <thead><tr><th>#</th><th>25 min</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><strong>P9</strong></td><td><a href="05-dados.html">Cap. 05</a> + listar /orders e /payments/charges (dois mundos)</td><td>5 min</td></tr>
+            <tr><td><strong>P10</strong></td><td><a href="06-resiliencia.html">Cap. 06</a> + <code>stop payments</code> → ver timeout</td><td>5 min</td></tr>
+            <tr><td><strong>P11</strong></td><td>Releitura dos logs do timeout; anotar “o que o usuário veria”</td><td>5 min</td></tr>
+            <tr><td><strong>P12</strong></td><td><a href="04-padroes.html">Cap. 04</a> (Gateway) lendo <code>nginx.conf</code></td><td><strong>Pausa longa</strong></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Bloco D — Observabilidade + deploy (Dia 4)</h3>
+        <table>
+          <thead><tr><th>#</th><th>25 min</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><strong>P13</strong></td><td><a href="07-observabilidade.html">Cap. 07</a> + grep de requestId</td><td>5 min</td></tr>
+            <tr><td><strong>P14</strong></td><td><a href="08-deploy.html">Cap. 08</a> + <code>docker compose ps</code> / health</td><td>5 min</td></tr>
+            <tr><td><strong>P15</strong></td><td>RabbitMQ UI + <a href="09-lab.html">cap. 09</a> mapa</td><td>5 min</td></tr>
+            <tr><td><strong>P16</strong></td><td>Ensaio demo 5 min (falar + curls)</td><td><strong>Pausa longa</strong></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Bloco E — Entrevista (Dia 5)</h3>
+        <table>
+          <thead><tr><th>#</th><th>25 min</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><strong>P17</strong></td><td><a href="10-entrevista.html">Cap. 10</a>: perguntas 1–5 em voz alta (sem olhar gabarito)</td><td>5 min</td></tr>
+            <tr><td><strong>P18</strong></td><td>Perguntas 6–10 + comparar gabarito</td><td>5 min</td></tr>
+            <tr><td><strong>P19</strong></td><td>Mini simulação do cap. 10 (papel + lab)</td><td>5 min</td></tr>
+            <tr><td><strong>P20</strong></td><td>Revisão livre: só o que ainda trava + anotar 3 upgrades futuros (Outbox, circuit breaker…)</td><td>—</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout lab">
+          <strong class="label">Agora: Pomodoro 1</strong>
+          Timer 25:00. Abra o <a href="00-glossario.html">Glossário</a> e o
+          <a href="01-fundamentos.html">cap. 01</a>. Lab em <code>http://localhost:8088</code>.
+          Meta do P1: reconhecer termos + entender a analogia do restaurante + lab healthy.
+        </div>
+
+        <div class="pager">
+          <a href="como-estudar.html">← Como estudar</a>
+          <a href="00-glossario.html">Começar P1 →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

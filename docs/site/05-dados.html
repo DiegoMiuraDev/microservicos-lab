@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>05 · Dados — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 05 · Pomodoro P9</span>
+        <h1>Dados e consistência</h1>
+        <p class="lead">
+          Se tem um conceito que separa “vi um tutorial” de “entendi microserviços”,
+          é este: <strong>cada serviço é dono dos seus dados</strong>.
+        </p>
+
+        <h2>1. Database per service</h2>
+        <p>
+          Orders tem a tabela <code>orders</code> no banco <code>orders_db</code>.
+          Payments tem <code>charges</code> em <code>payments_db</code>.
+          Orders <strong>não</strong> faz <code>SELECT</code> na tabela do Payments.
+          Se precisa de info de pagamento, chama a <strong>API</strong> ou espera um <strong>evento</strong>.
+        </p>
+
+        <div class="callout conceito">
+          <strong class="label">Por que tanta gente ignora isso?</strong>
+          Porque JOIN é cômodo. Mas no dia em que o time de Payments muda uma coluna
+          e quebra o Orders sem passar pela API, você descobriu o acoplamento oculto.
+          Deploy independente morre ali.
+        </div>
+
+        <p>
+          No lab usamos <strong>o mesmo servidor Postgres</strong> com <strong>dois databases</strong>.
+          Em produção costuma ser instância separada — o princípio (ninguém mexe no dado do outro) é o mesmo.
+        </p>
+
+        <h2>2. Como “ler” dado de outro contexto?</h2>
+        <ol>
+          <li><strong>Chamar a API agora</strong> (sync) — simples; acopla no tempo</li>
+          <li><strong>Guardar uma cópia local</strong> atualizada por eventos — desacopla; aceita atraso</li>
+          <li><strong>Agregar no Gateway/BFF</strong> — junta respostas para o cliente</li>
+        </ol>
+
+        <h2>3. Consistência eventual (com história)</h2>
+        <p>
+          No monólito, você faz uma transação e várias tabelas mudam “ao mesmo tempo”.
+          Entre serviços, isso é caro/difícil. O normal é:
+        </p>
+        <ol class="steps">
+          <li>Orders marca pedido <code>PAID</code></li>
+          <li>Publica evento</li>
+          <li>Alguns milissegundos depois, Notifications “envia e-mail”</li>
+        </ol>
+        <p>
+          Por um instante, o mundo está “pedido pago sem e-mail”. Isso é
+          <strong>consistência eventual</strong>: se nada novo acontecer, as partes convergem.
+        </p>
+
+        <h2>4. Saga (visão para entrevista)</h2>
+        <p>
+          Quando um fluxo precisa de vários serviços (cobrar + reservar estoque + …)
+          e pode falhar no meio, usamos <strong>saga</strong>: passos locais +
+          <strong>compensações</strong> (ex.: estornar cobrança se estoque falhar).
+        </p>
+        <ul>
+          <li><strong>Orquestração:</strong> um maestro manda a sequência (mais fácil de ver)</li>
+          <li><strong>Coreografia:</strong> cada um reage a eventos (mais desacoplado, mais difícil de debugar)</li>
+        </ul>
+        <p>No lab, o Orders faz um “mini-orquestrador” simples: cria pedido → cobra → publica evento.</p>
+
+        <div class="callout lab">
+          <strong class="label">No lab — prove o isolamento</strong>
+          <pre><code># lista pedidos (só orders_db)
+curl -s http://localhost:8088/orders
+
+# lista cobranças (só payments_db)
+curl -s http://localhost:8088/payments/charges</code></pre>
+          São listas diferentes, em serviços diferentes. Não existe um endpoint que faça JOIN SQL entre os dois.
+        </div>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Explico database per service sem hesitar</li>
+          <li>Dou exemplo de consistência eventual com o e-mail</li>
+          <li>Sei o que saga tenta resolver</li>
+        </ul>
+
+        <h2>Dúvidas comuns</h2>
+        <div class="faq">
+          <details>
+            <summary>Dois databases no mesmo Postgres “contam”?</summary>
+            <p>Para aprender o princípio, sim. O importante é não compartilhar tabelas. Em produção você endurece o isolamento.</p>
+          </details>
+          <details>
+            <summary>E se eu precisar de relatório juntando tudo?</summary>
+            <p>Classicamente: analytics/read model alimentado por eventos, ou data warehouse — não JOIN cross-service no runtime crítico.</p>
+          </details>
+        </div>
+
+        <div class="pager">
+          <a href="04-padroes.html">← 04</a>
+          <a href="06-resiliencia.html">06 · Resiliência →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

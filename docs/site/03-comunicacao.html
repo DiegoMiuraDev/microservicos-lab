@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03 · Comunicação — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 03 · Pomodoros P5–P8</span>
+        <h1>Como os serviços conversam</h1>
+        <p class="lead">
+          Este é o capítulo mais importante para iniciante. Se sync/async ficar claro,
+          metade da arquitetura já faz sentido.
+        </p>
+
+        <h2>1. Duas famílias</h2>
+        <table>
+          <thead><tr><th></th><th>Síncrono</th><th>Assíncrono</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ideia</strong></td><td>Ligo e espero na linha</td><td>Deixo um bilhete na caixa de correio</td></tr>
+            <tr><td><strong>Exemplos</strong></td><td>HTTP REST, gRPC</td><td>RabbitMQ, Kafka, SQS</td></tr>
+            <tr><td><strong>Bom para</strong></td><td>“Preciso da resposta para decidir agora”</td><td>Efeitos colaterais, picos, desacoplar</td></tr>
+            <tr><td><strong>Risco</strong></td><td>Cascata de falha + latência soma</td><td>Consistência eventual + duplicata de mensagem</td></tr>
+          </tbody>
+        </table>
+
+        <div class="diagram">Cliente
+  └─► Gateway :8088
+        └─► Orders
+              ├─► (SYNC HTTP) Payments     ← espera APPROVED/DECLINED
+              └─► (ASYNC fila) order.paid  ← não espera o e-mail
+                      └─► Notifications</div>
+
+        <h2>2. No Orla Shop: por que sync na cobrança?</h2>
+        <p>
+          Quando você cria um pedido, o cliente quer saber <em>agora</em> se pagou ou não.
+          Então Orders chama Payments e <strong>espera</strong>. Sem essa resposta, não tem como
+          devolver <code>PAID</code> ou <code>DECLINED</code> com honestidade.
+        </p>
+        <p>
+          Já o e-mail <strong>não</strong> precisa travar a compra. Se a fila atrasar 2 segundos,
+          o dinheiro já está ok. Por isso Notifications é async.
+        </p>
+
+        <div class="callout conceito">
+          <strong class="label">Regra prática</strong>
+          Pergunte: “Eu preciso dessa resposta para continuar a decisão do usuário?”
+          Se sim → sync. Se não → prefira async.
+        </div>
+
+        <h2>3. Evento vs comando (sem drama)</h2>
+        <ul>
+          <li><strong>Comando:</strong> “Cobrar este pedido” (intenção endereçada a alguém)</li>
+          <li><strong>Evento:</strong> “PedidoPago aconteceu” (fato; quem quiser ouve)</li>
+        </ul>
+        <p>No lab, o JSON na fila é um <strong>evento</strong> <code>OrderPaid</code>.</p>
+
+        <h2>4. Idempotência — leia duas vezes</h2>
+        <p>
+          Rede e filas podem entregar a <strong>mesma mensagem mais de uma vez</strong>
+          (retry, crash no meio, ack perdido…). Se Payments cobrar toda vez que receber o POST,
+          o cliente pode ser cobrado em dobro.
+        </p>
+        <p>
+          Solução: uma chave de idempotência. Se a chave já foi processada, devolve o
+          <strong>mesmo resultado</strong> sem criar cobrança nova.
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">No lab — experimente</strong>
+          <pre><code># 1ª vez
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'Idempotency-Key: chave-abc' \
+  -d '{"customerName":"Lucas","amount":80,"item":"Cabo"}'
+
+# 2ª vez (mesma key) — Payments deve marcar idempotentReplay
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'Idempotency-Key: chave-abc' \
+  -d '{"customerName":"Lucas","amount":80,"item":"Cabo"}'
+
+curl -s http://localhost:8088/payments/charges | head -c 800
+# conte quantas charges com a mesma key — deve ser 1</code></pre>
+          Código: <code>lab/services/payments/src/index.js</code> (busca por <code>idempotency_key</code>).
+        </div>
+
+        <h2>5. Contrato entre serviços</h2>
+        <p>
+          O “contrato” é o que o outro time/serviço pode confiar: campos, significados de status,
+          versão. Mudou um campo obrigatório sem avisar? Quebrou o vizinho.
+        </p>
+        <p>
+          Evolua com compatibilidade: campos novos opcionais; remoções só depois que ninguém usa.
+        </p>
+
+        <h2>6. Por que X e não Y</h2>
+        <table>
+          <thead><tr><th>Cenário</th><th>Prefira</th></tr></thead>
+          <tbody>
+            <tr><td>Checkout precisa saber se pagou</td><td>Sync</td></tr>
+            <tr><td>E-mail, analytics, “atualizar busca”</td><td>Async</td></tr>
+            <tr><td>Cadeia A→B→C→D sync</td><td>Repensar (latência + cascata)</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Explico sync vs async com o exemplo do pedido</li>
+          <li>Sei por que e-mail é async no lab</li>
+          <li>Explico idempotência sem ler o material</li>
+        </ul>
+
+        <h2>Dúvidas comuns</h2>
+        <div class="faq">
+          <details>
+            <summary>Posso fazer tudo com HTTP e nunca usar fila?</summary>
+            <p>Dá para começar. Mas efeitos colaterais no caminho crítico deixam o sistema frágil. Fila é o próximo passo natural — e já está no lab.</p>
+          </details>
+          <details>
+            <summary>Kafka é obrigatório?</summary>
+            <p>Não. RabbitMQ/SQS bastam para aprender. Kafka brilha em streaming, replay, alto volume — estude depois.</p>
+          </details>
+          <details>
+            <summary>Onde está o publish no código?</summary>
+            <p><code>orders/src/index.js</code> → função <code>publishOrderPaid</code>, chamada depois do status PAID.</p>
+          </details>
+        </div>
+
+        <div class="pager">
+          <a href="02-monolito.html">← 02</a>
+          <a href="04-padroes.html">04 · Padrões →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

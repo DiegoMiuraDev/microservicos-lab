@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Como estudar — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Antes de tudo</span>
+        <h1>Como estudar este projeto (do zero)</h1>
+        <p class="lead">
+          Se você nunca trabalhou com microserviços, o erro mais comum é só ler teoria
+          ou só copiar <code>curl</code> sem entender. Este guia diz exatamente o que fazer,
+          em que ordem, e como saber se “entendeu de verdade”.
+        </p>
+
+        <div class="time-box">
+          <span>Pomodoro: 25 + 5</span>
+          <span>4–8 pomodoros/dia</span>
+          <span>lab ligado no Docker</span>
+        </div>
+
+        <h2>Método Pomodoro (obrigatório neste curso)</h2>
+        <p>
+          Estudar microserviços cansa se você ficar 3 horas “só lendo”.
+          Usamos <strong>Pomodoro</strong>:
+        </p>
+        <ul>
+          <li><strong>25 minutos</strong> de foco total (apostila + lab + código)</li>
+          <li><strong>5 minutos</strong> de pausa de verdade (levantar, água)</li>
+          <li>A cada <strong>4 pomodoros</strong>: pausa longa de <strong>15–20 minutos</strong></li>
+        </ul>
+        <p>
+          Plano completo com P1…P20: <a href="pomodoros.html">página Pomodoros</a>.
+          Em cada capítulo da apostila o kicker indica quantos pomodoros aquele texto pede.
+        </p>
+        <div class="callout conceito">
+          <strong class="label">Dentro de um pomodoro</strong>
+          1) Ler o trecho marcado ·
+          2) Rodar o experimento “No lab” ·
+          3) Nos últimos 2–3 min: explicar em voz alta o que acabou de ver.
+          Acabou o timer → pausa. Sem negociar.
+        </div>
+
+        <h2>O que existe neste repositório</h2>
+        <table>
+          <thead><tr><th>Pasta / arquivo</th><th>Para que serve</th></tr></thead>
+          <tbody>
+            <tr><td><code>docs/site/</code></td><td>Apostila visual (é aqui que você lê)</td></tr>
+            <tr><td><code>lab/</code></td><td>Sistema de verdade: vários serviços rodando</td></tr>
+            <tr><td><code>lab/docker-compose.yml</code></td><td>“Planta” do que sobe junto</td></tr>
+            <tr><td><code>lab/services/*</code></td><td>Código de cada microserviço</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Método em 4 passos (toda vez)</h2>
+        <ol class="steps">
+          <li>
+            <strong>Ler o capítulo</strong> até o fim. Quando aparecer um termo estranho,
+            abra o glossário numa aba. Não precisa decorar — precisa reconhecer.
+          </li>
+          <li>
+            <strong>Fazer o experimento do box “No lab”</strong> com o Docker ligado.
+            Se o comando falhar, pare e descubra o porquê (log &gt; chute).
+          </li>
+          <li>
+            <strong>Abrir o arquivo de código indicado</strong> e achar no código a linha
+            que faz aquilo que você acabou de ver no <code>curl</code>.
+          </li>
+          <li>
+            <strong>Explicar em voz alta em 60 segundos</strong>, como se fosse entrevista:
+            “o que acontece quando eu crio um pedido?”. Se travar, releia só aquela parte.
+          </li>
+        </ol>
+
+        <h2>Cronograma em pomodoros (resumo)</h2>
+        <table>
+          <thead><tr><th>Dia</th><th>Pomodoros</th><th>Foco</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>P1–P4</td><td>Glossário, cap. 01–02, primeiro curl, desenhar arquitetura</td></tr>
+            <tr><td>2</td><td>P5–P8</td><td>Comunicação, idempotência, ler orders.js, derrubar notifications</td></tr>
+            <tr><td>3</td><td>P9–P12</td><td>Dados, resiliência (timeout), gateway</td></tr>
+            <tr><td>4</td><td>P13–P16</td><td>Observabilidade, deploy, demo 5 min</td></tr>
+            <tr><td>5</td><td>P17–P20</td><td>Entrevista + revisão</td></tr>
+          </tbody>
+        </table>
+        <p>Detalhe de cada P: <a href="pomodoros.html">plano Pomodoro completo</a>.</p>
+
+        <div class="callout conceito">
+          <strong class="label">Como saber se aprendeu</strong>
+          Você consegue, sem olhar o material:
+          (1) desenhar a arquitetura,
+          (2) dizer o que é sync e o que é async no fluxo,
+          (3) prever o que acontece se Payments cair,
+          (4) citar 2 motivos para <em>não</em> usar microserviços num MVP.
+        </div>
+
+        <div class="callout lab">
+          <strong class="label">Comandos que você vai usar o tempo todo</strong>
+          <pre><code>cd lab
+docker compose up -d          # sobe
+docker compose ps             # status
+docker compose logs -f orders # logs ao vivo
+docker compose stop payments  # “quebra” de propósito
+docker compose start payments # volta
+docker compose down           # desliga tudo</code></pre>
+          API do lab: <code>http://localhost:8088</code>
+        </div>
+
+        <h2>Armadilhas de iniciante</h2>
+        <div class="faq">
+          <details>
+            <summary>Li tudo e acho que entendi, mas não consigo explicar</summary>
+            <p>É normal. Volte ao lab e narre o que o log mostra. Aprendizado de arquitetura gruda com <em>história</em> (“o pedido nasce PENDING, chama payments…”), não com definição decorada.</p>
+          </details>
+          <details>
+            <summary>Quero pular para Kafka / Kubernetes já</summary>
+            <p>Não ainda. Se sync/async, banco por serviço e timeout não estão claros, K8s só aumenta o barulho. Domine o Orla Shop primeiro.</p>
+          </details>
+          <details>
+            <summary>O Docker não sobe / porta ocupada</summary>
+            <p>No nosso lab a API já está em <strong>8088</strong> porque 8080 costuma estar ocupada. Postgres do lab não publica 5432 no host. Veja <code>docker compose ps</code> e os logs do serviço que está <code>unhealthy</code>.</p>
+          </details>
+        </div>
+
+        <div class="pager">
+          <a href="index.html">← Capa</a>
+          <a href="pomodoros.html">Plano Pomodoro →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

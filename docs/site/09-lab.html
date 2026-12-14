@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>09 · Lab Orla Shop — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 09 · Pomodoros P15–P16</span>
+        <h1>Lab Orla Shop — mapa completo</h1>
+        <p class="lead">
+          Este é o “brinquedo sério”: pequeno o bastante para entender, completo o bastante
+          para falar em entrevista com propriedade.
+        </p>
+
+        <h2>Arquitetura</h2>
+        <div class="diagram">Cliente (curl / app)
+   │
+   ▼
+Nginx gateway :8088
+   ├── /orders*    → orders:3001     → Postgres orders_db
+   └── /payments*  → payments:3002   → Postgres payments_db
+
+orders ── HTTP sync + timeout ──► payments
+  │
+  └── publica evento OrderPaid ──► RabbitMQ (order.paid)
+                                      └──► notifications:3003</div>
+
+        <h2>Subir / status</h2>
+        <pre><code>cd lab
+docker compose up -d --build
+docker compose ps
+curl -s http://localhost:8088/health</code></pre>
+        <p>RabbitMQ UI: <a href="http://localhost:15672">http://localhost:15672</a> (guest/guest)</p>
+
+        <h2>Roteiro de prática (faça na ordem)</h2>
+        <ol class="steps">
+          <li>
+            <strong>Fluxo feliz</strong> — <code>amount: 150</code> → <code>PAID</code> + log <code>email_sent</code>
+          </li>
+          <li>
+            <strong>Recusa</strong> — <code>amount: 1500</code> → <code>DECLINED</code> (sem e-mail)
+          </li>
+          <li>
+            <strong>Correlation id</strong> — header <code>X-Request-Id</code> + grep nos logs
+          </li>
+          <li>
+            <strong>Idempotência</strong> — mesma <code>Idempotency-Key</code> duas vezes
+          </li>
+          <li>
+            <strong>Payments down</strong> — <code>docker compose stop payments</code> → timeout
+          </li>
+          <li>
+            <strong>Notifications down</strong> — pedido ainda <code>PAID</code>
+          </li>
+          <li>
+            <strong>Ler o código</strong> — na ordem: compose → nginx → orders → payments → notifications
+          </li>
+        </ol>
+
+        <h2>Comandos prontos</h2>
+        <pre><code># feliz
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'X-Request-Id: lab-1' \
+  -d '{"customerName":"Lucas","amount":150,"item":"Fone Bluetooth"}'
+
+# recusa
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -d '{"customerName":"Lucas","amount":1500,"item":"Notebook"}'
+
+# listagens
+curl -s http://localhost:8088/orders
+curl -s http://localhost:8088/payments/charges</code></pre>
+
+        <h2>O que cada arquivo ensina</h2>
+        <table>
+          <thead><tr><th>Arquivo</th><th>Conceito</th></tr></thead>
+          <tbody>
+            <tr><td><code>docker-compose.yml</code></td><td>Composição do sistema, health, env</td></tr>
+            <tr><td><code>gateway/nginx.conf</code></td><td>API Gateway, request id</td></tr>
+            <tr><td><code>infra/init-databases.sql</code></td><td>Dois databases</td></tr>
+            <tr><td><code>orders/src/index.js</code></td><td>Orquestração, sync, publish, timeout</td></tr>
+            <tr><td><code>payments/src/index.js</code></td><td>Banco próprio, idempotência</td></tr>
+            <tr><td><code>notifications/src/index.js</code></td><td>Consumidor async</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout conceito">
+          <strong class="label">Por que isso é “escalável” na estrutura</strong>
+          Serviços com responsabilidade clara, estado no Postgres/fila, contratos HTTP,
+          efeito colateral fora do caminho crítico. Escalar = mais réplicas + balanceamento —
+          não reescrever o domínio.
+        </div>
+
+        <div class="callout entrevista">
+          <strong class="label">Demo de 5 minutos</strong>
+          1) Desenhe o diagrama · 2) curl feliz · 3) grep requestId ·
+          4) stop payments · 5) diga o próximo upgrade (Outbox ou circuit breaker).
+        </div>
+
+        <div class="pager">
+          <a href="08-deploy.html">← 08</a>
+          <a href="10-entrevista.html">10 · Entrevista →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

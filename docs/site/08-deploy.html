@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>08 · Deploy — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 08 · Pomodoro P14</span>
+        <h1>Deploy e infra (o suficiente)</h1>
+        <p class="lead">
+          Você não precisa montar cluster Kubernetes para aprender microserviços.
+          Precisa entender containers, health e por que o app ser stateless importa.
+        </p>
+
+        <h2>1. Container em uma frase</h2>
+        <p>
+          Empacota o app + dependências numa <strong>imagem</strong>. Roda igual no seu Mac e no servidor.
+          Cada serviço do lab tem um <code>Dockerfile</code>.
+        </p>
+
+        <h2>2. Docker Compose</h2>
+        <p>
+          Arquivo que diz: “suba Postgres, Rabbit, Orders, Payments, Notifications, Gateway — nesta rede”.
+          É o melhor laboratório local. <strong>Compose ≠ Kubernetes</strong>: Compose orquestra no seu laptop;
+          K8s orquestra em cluster (réplicas, self-heal, rolling update em escala).
+        </p>
+
+        <h2>3. Health check</h2>
+        <p>
+          Cada serviço expõe <code>/health</code>. O Compose só considera “pronto” quando isso responde.
+          Por isso Orders espera Payments ficar healthy antes de subir de vez.
+        </p>
+
+        <h2>4. Stateless e escala</h2>
+        <p>
+          Os serviços Node não guardam o “pedido” só na memória RAM do processo — gravam no Postgres.
+          Notifications tem um <code>Set</code> em memória só para demo de idempotência (limitação didática).
+        </p>
+        <p>
+          Stateless de verdade = posso subir 2, 3, N cópias atrás de um balanceador.
+          No lab o próximo passo seria balancear várias réplicas de Orders no Nginx.
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">Comandos úteis</strong>
+          <pre><code>docker compose ps
+docker compose up -d --build   # rebuild após mudar código
+docker compose logs -f orders
+docker compose down            # para e remove containers
+docker compose down -v         # também apaga volume do Postgres (dados zerados)</code></pre>
+        </div>
+
+        <div class="callout entrevista">
+          <strong class="label">Entrevista</strong>
+          “Uso Compose para desenvolvimento local. Em produção, imagens iguais entrariam em orquestração
+          (ECS/K8s) com health checks, rolling deploy e variáveis/secrets fora do Git.”
+        </div>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Explico imagem/container sem ler</li>
+          <li>Diferença Compose vs K8s em alto nível</li>
+          <li>Sei para que serve /health</li>
+        </ul>
+
+        <div class="pager">
+          <a href="07-observabilidade.html">← 07</a>
+          <a href="09-lab.html">09 · Lab →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

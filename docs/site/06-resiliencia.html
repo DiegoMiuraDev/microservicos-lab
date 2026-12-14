@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>06 · Resiliência — Microserviços</title>
+  <link rel="stylesheet" href="assets/apostila.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <button class="menu-toggle" type="button">Menu</button>
+      <article class="article">
+        <span class="kicker">Capítulo 06 · Pomodoros P10–P11</span>
+        <h1>Resiliência: o sistema quebra e continua útil</h1>
+        <p class="lead">
+          Em sistema distribuído, falha não é exceção — é clima. Resiliência é
+          desenhar para quando (não se) o vizinho cair.
+        </p>
+
+        <h2>1. Timeout (não-negociável)</h2>
+        <p>
+          Sem timeout, Orders pode esperar Payments para sempre. Threads/conexões
+          enchem → Orders também cai. No lab: <code>PAYMENTS_TIMEOUT_MS=2500</code>.
+        </p>
+
+        <h2>2. Retry (com freio)</h2>
+        <p>
+          Retry ajuda em “blip” de rede. Vira veneno se:
+          a operação não é idempotente (cobra 2×) ou o destino está sobrecarregado
+          (você piora o incêndio). Use limite + backoff.
+        </p>
+
+        <h2>3. Circuit breaker</h2>
+        <p>
+          Se Payments falhou N vezes seguidas, pare de chamar por um tempo (circuito aberto).
+          Falhe rápido, dê tempo do dependency se recuperar, depois teste de novo (half-open).
+        </p>
+        <p><strong>No lab:</strong> ainda não implementamos o disjuntor completo — mas o timeout já evita hang. É um ótimo próximo exercício.</p>
+
+        <h2>4. Degradação graciosa</h2>
+        <p>
+          Notifications no chão ≠ loja fechada. O pedido ainda pode ser PAID;
+          o e-mail fica para depois. Isso é feature não-crítica fora do caminho crítico.
+        </p>
+
+        <div class="callout lab">
+          <strong class="label">Experimentos obrigatórios</strong>
+          <p><strong>A) Derrubar Payments</strong></p>
+          <pre><code>cd lab
+docker compose stop payments
+
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -d '{"customerName":"Lucas","amount":50,"item":"Teste timeout"}'
+
+# espere ~2.5s → erro controlado (504 / FAILED), não hang infinito
+docker compose start payments</code></pre>
+
+          <p><strong>B) Derrubar Notifications</strong></p>
+          <pre><code>docker compose stop notifications
+
+curl -s -X POST http://localhost:8088/orders \
+  -H 'content-type: application/json' \
+  -H 'X-Request-Id: sem-email' \
+  -d '{"customerName":"Lucas","amount":50,"item":"Sem email"}'
+# status deve ser PAID mesmo assim
+
+docker compose start notifications
+# mensagens na fila podem ser consumidas quando voltar</code></pre>
+        </div>
+
+        <h2>Ordem mental ao chamar outro serviço</h2>
+        <ol class="steps">
+          <li>Timeout</li>
+          <li>Idempotência (se for retentar)</li>
+          <li>Retry com backoff</li>
+          <li>Circuit breaker</li>
+          <li>Fallback / degradação</li>
+          <li>Log + métrica do que degradou</li>
+        </ol>
+
+        <h2>Checklist</h2>
+        <ul class="checklist">
+          <li>Sei o que acontece no lab se Payments cair</li>
+          <li>Sei o que acontece se Notifications cair</li>
+          <li>Explico por que retry cego é perigoso</li>
+        </ul>
+
+        <div class="pager">
+          <a href="05-dados.html">← 05</a>
+          <a href="07-observabilidade.html">07 · Observabilidade →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+  <script src="assets/sidebar.js"></script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>
